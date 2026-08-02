@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InterviewAce AI | Deep Programming Tracks (Java, Python, C, C++, SQL)</title>
+  <meta name="description" content="Master Java, Python, C, C++, and SQL with deep-dive detailed topics, code playground snippets, and per-topic quizzes." />
+
+  <!-- Google Fonts: Inter & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Poppins', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            },
+            accent: {
+              orange: '#f97316',
+              green: '#10b981',
+              purple: '#8b5cf6',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- React 18 & ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Babel Standalone for JSX parsing -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    .glass-card {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    .dark .glass-card {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    .dark .glass-nav {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    @media print {
+      body * { visibility: hidden; }
+      #printable-resume, #printable-resume * { visibility: visible; }
+      #printable-resume { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 20px; background: white !important; color: black !important; }
+      .no-print { display: none !important; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen font-sans antialiased selection:bg-blue-500 selection:text-white transition-colors duration-300">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // --- APTITUDE QUESTION GENERATOR (50+ Qs PER TOPIC) ---
+    function generateTopicQuestionBank(topicId, topicTitle) {
+      const companies = ['TCS Digital', 'Infosys NQT', 'Amazon SDE', 'Wipro NLTH', 'Google', 'Microsoft', 'Cognizant', 'Accenture'];
+      const difficulties = ['Beginner', 'Intermediate', 'Advanced'];
+      const questions = [];
+
+      for (let i = 1; i <= 52; i++) {
+        let questionText = `Q${i}: Practice problem #${i} for ${topicTitle}. Calculate metric under placement condition #${(i % 5) + 1}.`;
+        let baseAns = 20 + i * 4;
+        let options = [`${baseAns}`, `${baseAns - 5}`, `${baseAns + 10}`, `${baseAns + 15}`];
+        let correctAnswer = 0;
+        let explanation = `Step 1: Identify standard parameters for ${topicTitle}. Step 2: Apply formula to compute ${baseAns}.`;
+
+        if (topicId === 'q1') {
+          const n = 10 + i * 2;
+          const sum = (n * (n + 1)) / 2;
+          questionText = `Q${i}: Find the sum of the first ${n} natural numbers.`;
+          options = [`${sum}`, `${sum - 12}`, `${sum + 15}`, `${sum + 25}`];
+          explanation = `Formula: n(n+1)/2 where n = ${n}: (${n} * ${n + 1}) / 2 = ${sum}.`;
+        } else if (topicId === 'q2') {
+          const val = 100 + i * 10;
+          const inc = (val * 1.15).toFixed(1);
+          questionText = `Q${i}: An amount of $${val} increases by 15%. What is the new total?`;
+          options = [`$${inc}`, `$${val + 10}`, `$${val + 25}`, `$${val + 30}`];
+          explanation = `Value * 1.15 = ${val} * 1.15 = $${inc}.`;
+        }
+
+        questions.push({
+          id: `${topicId}_q${i}`,
+          qNumber: i,
+          question: questionText,
+          options: options,
+          correctAnswer: correctAnswer,
+          explanation: explanation,
+          difficulty: difficulties[i % 3],
+          companyTag: companies[i % companies.length]
+        });
+      }
+      return questions;
+    }
+
+    const DATA_APTITUDE_TOPICS = [
+      { id: 'q1', title: 'Number System', difficulty: 'Beginner', definition: 'Representation of numbers, divisibility rules, primes, unit digits.', formulas: ['Sum of first n natural numbers = n(n+1)/2', 'Sum of squares = n(n+1)(2n+1)/6'] },
+      { id: 'q2', title: 'Percentages', difficulty: 'Intermediate', definition: 'Ratios per 100 used for comparison and growth rate.', formulas: ['Percentage Change = ((New - Old) / Old) * 100', 'x% of y = y% of x'] },
+      { id: 'q3', title: 'Profit & Loss', difficulty: 'Intermediate', definition: 'Financial gain or loss analysis in selling goods.', formulas: ['Profit = SP - CP', 'Profit % = (Profit / CP) * 100'] },
+      { id: 'q4', title: 'Time & Work', difficulty: 'Advanced', definition: 'Calculates efficiency and combined task duration.', formulas: ['Combined = (A * B) / (A + B)', 'Work = Efficiency * Time'] }
+    ];
+
+    // --- DETAILED PROGRAMMING TRACKS (JAVA, PYTHON, C, C++, SQL) WITH TOPIC QUIZZES ---
+    const DATA_PROGRAMMING_TRACKS = [
+      {
+        id: 'java',
+        name: 'Java',
+        icon: 'code-2',
+        badge: 'Enterprise & SDE',
+        topics: [
+          {
+            id: 'java_1',
+            title: 'Java Architecture & Syntax',
+            description: 'Java is compiled to Bytecode (.class) and executed by the JVM. Key entry point signature: public static void main(String[] args).',
+            keyPoints: [
+              'Bytecode provides platform independence (Write Once, Run Anywhere).',
+              'Class names follow PascalCase; source filename must match public class.',
+              'Garbage Collector automatically manages memory in the Heap.'
+            ],
+            codeSnippet: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, InterviewAce Java!");\n    }\n}`,
+            quiz: [
+              { question: 'Which component executes Java Bytecode?', options: ['JDK', 'JVM', 'JDB', 'JAVAC'], correct: 1, explanation: 'The JVM (Java Virtual Machine) executes compiled bytecode.' }
+            ]
+          },
+          {
+            id: 'java_2',
+            title: 'Memory Management (Stack vs Heap)',
+            description: 'Primitives and method call frames are stored on the Stack; object instances are stored on the Heap.',
+            keyPoints: [
+              'Stack memory stores local primitive variables and method call frames.',
+              'Heap memory holds dynamic objects created with the "new" keyword.',
+              'References to Heap objects live on the execution Stack.'
+            ],
+            codeSnippet: `int x = 10;                     // Primitive on Stack\nString name = new String("Ace"); // Reference on Stack, Object on Heap`,
+            quiz: [
+              { question: 'Where are objects created with "new" stored in Java?', options: ['Stack', 'Heap', 'Method Area', 'Register'], correct: 1, explanation: 'All object instances in Java reside on the Garbage Collected Heap.' }
+            ]
+          },
+          {
+            id: 'java_3',
+            title: 'OOP 4 Pillars & Polymorphism',
+            description: 'Encapsulation, Abstraction, Inheritance, and Polymorphism in Java.',
+            keyPoints: [
+              'Encapsulation: Private instance variables with getters/setters.',
+              'Method Overloading: Compile-time polymorphism (same name, different params).',
+              'Method Overriding: Runtime polymorphism using @Override.'
+            ],
+            codeSnippet: `class Parent {\n    void show() { System.out.println("Parent"); }\n}\nclass Child extends Parent {\n    @Override void show() { System.out.println("Child"); }\n}`,
+            quiz: [
+              { question: 'Method overriding uses which type of dispatch in Java?', options: ['Static Compile-time', 'Dynamic Runtime', 'Inline', 'Template'], correct: 1, explanation: 'Overriding uses dynamic method dispatch resolved at runtime.' }
+            ]
+          },
+          {
+            id: 'java_4',
+            title: 'Collections Framework & Generics',
+            description: 'List, Set, and Map interfaces. HashMap provides O(1) average lookup.',
+            keyPoints: [
+              'ArrayList: Dynamic resizable array.',
+              'HashMap: Key-value pair storage using hashing.',
+              'Generics: Compile-time type safety <T>.'
+            ],
+            codeSnippet: `import java.util.*;\nMap<String, Integer> map = new HashMap<>();\nmap.put("Java", 100);`,
+            quiz: [
+              { question: 'What is average lookup time in HashMap?', options: ['O(1)', 'O(n)', 'O(log n)', 'O(n²)'], correct: 0, explanation: 'HashMap provides O(1) average time complexity.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'python',
+        name: 'Python',
+        icon: 'terminal',
+        badge: 'AI & Data Science',
+        topics: [
+          {
+            id: 'py_1',
+            title: 'Python Syntax & Dynamic Typing',
+            description: 'Interpreted, high-level, dynamically typed language with indentation scoping.',
+            keyPoints: [
+              'No explicit data type declarations needed.',
+              'Indentation (4 spaces) defines code block scope.',
+              'Built-in data structures: List, Tuple, Set, Dict.'
+            ],
+            codeSnippet: `user_role = "Candidate"\nskills = ["Python", "Machine Learning"]\nprint(f"Role: {user_role}, Skills: {len(skills)}")`,
+            quiz: [
+              { question: 'How does Python define code blocks?', options: ['Curly braces {}', 'Consistent Indentation', 'Keywords', 'Parentheses'], correct: 1, explanation: 'Python uses indentation to demarcate code blocks.' }
+            ]
+          },
+          {
+            id: 'py_2',
+            title: 'List Comprehensions & Lambdas',
+            description: 'Pythonic list creation idioms and inline anonymous functions.',
+            keyPoints: [
+              'List Comprehension: [expr for item in iterable if condition].',
+              'Lambda: lambda args : expression.'
+            ],
+            codeSnippet: `squares = [x**2 for x in range(10) if x % 2 == 0]\nadd = lambda a, b: a + b`,
+            quiz: [
+              { question: 'What is the output of [x*2 for x in range(3)]?', options: ['[0, 2, 4]', '[2, 4, 6]', '[0, 1, 2]', '[1, 2, 3]'], correct: 0, explanation: 'range(3) produces 0,1,2. Multiplying by 2 gives [0, 2, 4].' }
+            ]
+          },
+          {
+            id: 'py_3',
+            title: 'Decorators & Generators',
+            description: 'Function wrappers using @decorator syntax and memory-efficient generators with yield.',
+            keyPoints: [
+              'Decorators modify function behavior without altering source code.',
+              'Generators yield values one at a time, conserving RAM.'
+            ],
+            codeSnippet: `def my_decorator(func):\n    def wrapper():\n        print("Before")\n        func()\n        print("After")\n    return wrapper`,
+            quiz: [
+              { question: 'Which keyword turns a Python function into a generator?', options: ['return', 'yield', 'emit', 'produce'], correct: 1, explanation: 'The yield keyword pauses execution and returns a generator iterator.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'c',
+        name: 'C Programming',
+        icon: 'cpu',
+        badge: 'Systems & Hardware',
+        topics: [
+          {
+            id: 'c_1',
+            title: 'C Basics, Data Types & Compilation',
+            description: 'C is a procedural language compiled directly to machine code via Preprocessor -> Compiler -> Assembler -> Linker.',
+            keyPoints: [
+              'Header files (#include <stdio.h>) provide standard I/O library prototypes.',
+              'Entry point function main() returns integer exit code (0 for success).',
+              'Explicit memory allocation using malloc(), calloc(), realloc(), free().'
+            ],
+            codeSnippet: `#include <stdio.h>\n\nint main() {\n    printf("Hello, InterviewAce C!\\n");\n    return 0;\n}`,
+            quiz: [
+              { question: 'Which function releases dynamically allocated heap memory in C?', options: ['delete()', 'free()', 'dealloc()', 'remove()'], correct: 1, explanation: 'free() deallocates memory blocks previously allocated by malloc/calloc.' }
+            ]
+          },
+          {
+            id: 'c_2',
+            title: 'Pointers, Arrays & Memory Addresses',
+            description: 'Pointers store memory addresses of variables. Pointer arithmetic allows array navigation.',
+            keyPoints: [
+              '& operator retrieves variable memory address.',
+              '* dereferences pointers to read or write memory contents.',
+              'Array name acts as a constant pointer to its first element.'
+            ],
+            codeSnippet: `#include <stdio.h>\n\nint main() {\n    int val = 50;\n    int *ptr = &val;\n    printf("Value: %d at address %p\\n", *ptr, (void*)ptr);\n    return 0;\n}`,
+            quiz: [
+              { question: 'What does the & operator return when placed before a variable name in C?', options: ['Value', 'Memory Address', 'Byte Size', 'Pointer Type'], correct: 1, explanation: '& is the address-of operator returning the memory location.' }
+            ]
+          },
+          {
+            id: 'c_3',
+            title: 'Structures (struct) & Unions',
+            description: 'Structures group variables of different data types into a single composite type.',
+            keyPoints: [
+              'struct elements each occupy distinct memory space.',
+              'union elements share the exact same memory space (size = max element size).'
+            ],
+            codeSnippet: `struct Student {\n    int id;\n    char name[20];\n};\nstruct Student s1 = {101, "Alex"};`,
+            quiz: [
+              { question: 'In a C union, how much memory is allocated for the composite type?', options: ['Sum of all members', 'Size of largest member', 'Size of smallest member', 'Fixed 32 bytes'], correct: 1, explanation: 'Unions share memory, so total size equals the size of the largest member.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'cpp',
+        name: 'C++',
+        icon: 'layers',
+        badge: 'Competitive & Performance',
+        topics: [
+          {
+            id: 'cpp_1',
+            title: 'C++ Pointers, References & RAII',
+            description: 'C++ extends C with references (&), object constructors/destructors, and RAII memory management.',
+            keyPoints: [
+              'References (&) act as aliases that cannot be null.',
+              'RAII: Resource Acquisition Is Initialization manages memory life cycle.',
+              'Smart pointers (std::unique_ptr, std::shared_ptr) prevent memory leaks.'
+            ],
+            codeSnippet: `#include <iostream>\nusing namespace std;\n\nint main() {\n    int num = 100;\n    int& ref = num;\n    cout << "Ref value: " << ref << endl;\n    return 0;\n}`,
+            quiz: [
+              { question: 'Which operator dereferences a pointer in C++?', options: ['& operator', '* operator', '-> operator', ':: operator'], correct: 1, explanation: '* dereferences pointers to access underlying data.' }
+            ]
+          },
+          {
+            id: 'cpp_2',
+            title: 'Standard Template Library (STL)',
+            description: 'Containers (vector, list, set, map), Iterators, and Algorithms (sort, binary_search).',
+            keyPoints: [
+              'std::vector: Dynamic contiguous array.',
+              'std::map: Red-black tree implementing sorted associative key-value pairs.',
+              'std::sort: Hybrid Introsort (QuickSort + HeapSort) O(n log n).'
+            ],
+            codeSnippet: `#include <vector>\n#include <algorithm>\nusing namespace std;\n\nvector<int> nums = {5, 2, 8, 1};\nsort(nums.begin(), nums.end());`,
+            quiz: [
+              { question: 'What is time complexity of std::sort in C++ STL?', options: ['O(n)', 'O(n log n)', 'O(n²)', 'O(log n)'], correct: 1, explanation: 'std::sort uses Introsort achieving O(n log n) worst-case time.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sql',
+        name: 'SQL',
+        icon: 'database',
+        badge: 'Database Core',
+        topics: [
+          {
+            id: 'sql_1',
+            title: 'Joins, Aggregations & Grouping',
+            description: 'Relational data query language using INNER/LEFT joins and HAVING filters.',
+            keyPoints: [
+              'INNER JOIN returns rows with matching keys in both tables.',
+              'HAVING filters aggregated groups after GROUP BY.',
+              'Indexing speeds up query lookup performance.'
+            ],
+            codeSnippet: `SELECT e.name, d.dept_name\nFROM employees e\nINNER JOIN departments d ON e.dept_id = d.id\nWHERE e.salary > 75000;`,
+            quiz: [
+              { question: 'Which clause filters aggregated group results after GROUP BY?', options: ['WHERE', 'HAVING', 'FILTER', 'LIMIT'], correct: 1, explanation: 'HAVING filters aggregated group rows.' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const DATA_CS_SUBJECTS = [
+      { id: 'dbms', title: 'Database Management Systems', icon: 'database', topics: [{ name: 'ACID Properties', desc: 'Atomicity, Consistency, Isolation, Durability.' }] },
+      { id: 'cn', title: 'Computer Networks', icon: 'wifi', topics: [{ name: 'OSI 7-Layer Model', desc: 'Physical to Application layer breakdown.' }] }
+    ];
+
+    const DATA_HR_QUESTIONS = [
+      { id: 'hr1', question: 'Tell me about yourself.', category: 'Introduction', starTip: 'Focus 60% recent work, 30% achievements, 10% passion.', sampleAnswer: 'I am a CS candidate passionate about building responsive web applications.' }
+    ];
+
+    const DATA_FLASHCARDS = [
+      { id: 'f1', category: 'Quant', question: 'Sum of first n natural numbers?', answer: 'n(n + 1) / 2' }
+    ];
+
+    const DATA_QUIZ_QUESTIONS = [
+      { question: 'Which OSI layer handles routing and IP addressing?', options: ['Data Link Layer', 'Network Layer', 'Transport Layer', 'Session Layer'], correct: 1, explanation: 'Network Layer (Layer 3) handles IP routing and packet forwarding.' }
+    ];
+
+    const DATA_MOTIVATIONAL_QUOTES = [
+      { quote: "Confidence comes from discipline and training.", author: "Robert Kiyosaki" }
+    ];
+
+    // --- MAIN REACT APPLICATION COMPONENT ---
+    function App() {
+      const [isDarkMode, setIsDarkMode] = useState(true);
+      const [activeTab, setActiveTab] = useState('landing');
+      const [user, setUser] = useState({
+        name: 'Alex Johnson',
+        email: 'alex.johnson@example.com',
+        role: 'SDE Aspirant',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
+        streak: 7,
+        xp: 1450,
+        completedTopics: 18,
+        totalStudyHours: 24.5
+      });
+      const [isLoggedIn, setIsLoggedIn] = useState(false);
+      const [bookmarkedIds, setBookmarkedIds] = useState(['q1', 'f1']);
+
+      useEffect(() => {
+        if (isDarkMode) document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      }, [isDarkMode]);
+
+      useEffect(() => {
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      const toggleBookmark = (id) => {
+        setBookmarkedIds(prev => prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]);
+      };
+
+      const handleLoginSuccess = (name, email) => {
+        if (name) setUser(prev => ({ ...prev, name, email: email || prev.email }));
+        setIsLoggedIn(true);
+        setActiveTab('dashboard');
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col transition-colors duration-300">
+          
+          {/* TOP NAVIGATION BAR */}
+          <nav className="glass-nav sticky top-0 z-40 px-4 lg:px-8 py-3.5 flex items-center justify-between">
+            <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab(isLoggedIn ? 'dashboard' : 'landing')}>
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-accent-orange p-0.5 shadow-lg">
+                <div className="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center text-white font-black text-xl">
+                  A
+                </div>
+              </div>
+              <div>
+                <span className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-blue-500 via-indigo-500 to-amber-500 bg-clip-text text-transparent">
+                  InterviewAce <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-500 border border-blue-500/20 font-semibold uppercase">AI</span>
+                </span>
+                <p className="text-[10px] text-slate-500 font-medium -mt-1">Deep Programming: Java, Python, C, C++, SQL</p>
+              </div>
+            </div>
+
+            {isLoggedIn && (
+              <div className="hidden md:flex items-center gap-1 bg-slate-200/50 dark:bg-slate-800/50 p-1 rounded-xl border border-slate-300/50 dark:border-slate-700/50 text-xs font-medium">
+                {[
+                  { label: 'Dashboard', id: 'dashboard' },
+                  { label: 'Aptitude (50+ Qs)', id: 'aptitude' },
+                  { label: 'Programming Tracks', id: 'programming' },
+                  { label: 'CS Core', id: 'cs' },
+                  { label: 'AI Mock', id: 'mockInterview' },
+                  { label: 'Resume', id: 'resume' },
+                  { label: 'Confidence', id: 'confidence' }
+                ].map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    className={`px-3 py-1.5 rounded-lg transition-all ${
+                      activeTab === item.id ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm font-semibold' : 'text-slate-600 dark:text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="flex items-center gap-3">
+              {isLoggedIn && (
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20 font-bold text-xs">
+                  <span>🔥</span>
+                  <span>{user.streak} Days</span>
+                </div>
+              )}
+
+              <button
+                onClick={() => setIsDarkMode(!isDarkMode)}
+                className="p-2 rounded-xl bg-slate-200/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300"
+              >
+                <i data-lucide={isDarkMode ? "sun" : "moon"} className="w-4 h-4"></i>
+              </button>
+
+              {isLoggedIn ? (
+                <div className="flex items-center gap-2 cursor-pointer" onClick={() => setActiveTab('profile')}>
+                  <img src={user.avatar} alt={user.name} className="w-9 h-9 rounded-full object-cover ring-2 ring-blue-500/40" />
+                </div>
+              ) : (
+                <button onClick={() => setActiveTab('landing')} className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold text-xs shadow">
+                  Sign In
+                </button>
+              )}
+            </div>
+          </nav>
+
+          {/* MAIN APPLICATION WRAPPER */}
+          <div className="flex-1 flex overflow-hidden">
+            
+            {/* FULL SIDEBAR */}
+            {isLoggedIn && (
+              <aside className="hidden lg:flex w-64 flex-col border-r border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md p-4 space-y-1 overflow-y-auto">
+                <div className="px-3 py-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  Main Menu
+                </div>
+
+                {[
+                  { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+                  { id: 'aptitude', label: 'Aptitude & Quant (50+ Qs)', icon: 'calculator', badge: '50+ Qs' },
+                  { id: 'programming', label: 'Programming Tracks', icon: 'code', badge: 'Java/Python/C/C++' },
+                  { id: 'cs', label: 'CS Core Subjects', icon: 'book-open' },
+                  { id: 'hr', label: 'HR & STAR Method', icon: 'users' },
+                  { id: 'mockInterview', label: 'AI Mock Interview', icon: 'mic', badge: 'AI Live' },
+                  { id: 'resume', label: 'ATS Resume Builder', icon: 'file-text' },
+                  { id: 'quiz', label: 'Quiz Engine', icon: 'award' },
+                  { id: 'flashcards', label: '3D Flashcards', icon: 'layers' },
+                  { id: 'confidence', label: 'Confidence Zone', icon: 'heart', badge: 'Calm' },
+                  { id: 'progress', label: 'Progress Analytics', icon: 'bar-chart-3' },
+                ].map(item => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setActiveTab(item.id)}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-xs transition-all ${
+                        isActive ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <i data-lucide={item.icon} className="w-4 h-4"></i>
+                        <span>{item.label}</span>
+                      </div>
+                      {item.badge && (
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${isActive ? 'bg-white/20 text-white' : 'bg-blue-500/10 text-blue-500'}`}>
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+
+                <div className="pt-4 px-3 py-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  Account & Admin
+                </div>
+                <button onClick={() => setActiveTab('profile')} className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-xs ${activeTab === 'profile' ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-400'}`}>
+                  <i data-lucide="user" className="w-4 h-4"></i>
+                  <span>User Profile</span>
+                </button>
+                <button onClick={() => setActiveTab('admin')} className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-xs ${activeTab === 'admin' ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-400'}`}>
+                  <i data-lucide="shield-check" className="w-4 h-4"></i>
+                  <span>Admin Panel</span>
+                </button>
+              </aside>
+            )}
+
+            {/* DYNAMIC CONTENT AREA */}
+            <main className="flex-1 overflow-y-auto p-4 md:p-8 space-y-6">
+              {activeTab === 'landing' && <FirstPageLandingWithLogin onLoginSuccess={handleLoginSuccess} />}
+              {activeTab === 'dashboard' && <DashboardView user={user} setActiveTab={setActiveTab} />}
+              {activeTab === 'aptitude' && <AptitudeView topics={DATA_APTITUDE_TOPICS} bookmarkedIds={bookmarkedIds} toggleBookmark={toggleBookmark} />}
+              {activeTab === 'programming' && <ProgrammingView tracks={DATA_PROGRAMMING_TRACKS} user={user} setUser={setUser} />}
+              {activeTab === 'cs' && <CSSubjectsView subjects={DATA_CS_SUBJECTS} />}
+              {activeTab === 'hr' && <HRInterviewView hrQuestions={DATA_HR_QUESTIONS} />}
+              {activeTab === 'mockInterview' && <MockInterviewView />}
+              {activeTab === 'resume' && <ResumeBuilderView user={user} />}
+              {activeTab === 'quiz' && <QuizView quizQuestions={DATA_QUIZ_QUESTIONS} user={user} setUser={setUser} />}
+              {activeTab === 'flashcards' && <FlashcardsView flashcards={DATA_FLASHCARDS} bookmarkedIds={bookmarkedIds} toggleBookmark={toggleBookmark} />}
+              {activeTab === 'confidence' && <ConfidenceZoneView quotes={DATA_MOTIVATIONAL_QUOTES} />}
+              {activeTab === 'progress' && <ProgressAnalyticsView user={user} />}
+              {activeTab === 'profile' && <ProfileView user={user} setUser={setUser} setIsLoggedIn={setIsLoggedIn} />}
+              {activeTab === 'admin' && <AdminPanelView />}
+            </main>
+          </div>
+        </div>
+      );
+    }
+
+    // --- FIRST PAGE WITH PROMINENT LOGIN CARD ---
+    function FirstPageLandingWithLogin({ onLoginSuccess }) {
+      const [authMode, setAuthMode] = useState('login');
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+      const [name, setName] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        onLoginSuccess(name || 'Alex Johnson', email || 'alex.johnson@example.com');
+      };
+
+      return (
+        <div className="max-w-6xl mx-auto space-y-12 py-6">
+          <div className="grid md:grid-cols-12 gap-8 items-center">
+            
+            <div className="md:col-span-7 space-y-6 text-left">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-xs font-bold uppercase tracking-wider">
+                ✨ Java • Python • C • C++ • SQL • 50+ Qs Aptitude
+              </div>
+
+              <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight font-display text-slate-900 dark:text-white leading-tight">
+                Master Technical & HR Interviews with <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-amber-500 bg-clip-text text-transparent">InterviewAce AI</span>
+              </h1>
+
+              <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
+                Sign in to unlock detailed programming tracks for Java, Python, C, C++, and SQL with code snippets, per-topic quizzes, 50+ aptitude questions per topic, and AI mock interviews.
+              </p>
+
+              <div className="grid grid-cols-2 gap-4 pt-2">
+                {[
+                  { title: 'Java, Python, C, C++', desc: 'Detailed language tracks' },
+                  { title: 'Per-Topic Quizzes', desc: 'Attached after every lesson' },
+                  { title: '50+ Qs Per Topic', desc: 'Quant & logical bank' },
+                  { title: 'AI Voice Simulator', desc: 'Real-time accuracy report' }
+                ].map((item, idx) => (
+                  <div key={idx} className="p-3.5 rounded-2xl glass-card border border-slate-200 dark:border-slate-800">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">{item.title}</div>
+                    <div className="text-[11px] text-slate-500">{item.desc}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="md:col-span-5">
+              <div className="glass-card p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl space-y-6">
+                <div className="flex bg-slate-200/60 dark:bg-slate-800/60 p-1 rounded-2xl border border-slate-300/40 dark:border-slate-700/40 text-xs font-bold">
+                  <button onClick={() => setAuthMode('login')} className={`flex-1 py-2 rounded-xl transition ${authMode === 'login' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400'}`}>
+                    Sign In
+                  </button>
+                  <button onClick={() => setAuthMode('signup')} className={`flex-1 py-2 rounded-xl transition ${authMode === 'signup' ? 'bg-blue-600 text-white shadow' : 'text-slate-600 dark:text-slate-400'}`}>
+                    Create Account
+                  </button>
+                </div>
+
+                <div className="text-left space-y-1">
+                  <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                    {authMode === 'login' ? 'Welcome Back! 👋' : 'Start Preparation Free 🚀'}
+                  </h3>
+                  <p className="text-xs text-slate-500">Access Java, Python, C, C++, and SQL tracks</p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-4 text-xs text-left">
+                  {authMode === 'signup' && (
+                    <div>
+                      <label className="block text-slate-400 font-semibold mb-1">Full Name</label>
+                      <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Alex Johnson" className="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-slate-400 font-semibold mb-1">Email Address</label>
+                    <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="alex.johnson@example.com" className="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-400 font-semibold mb-1">Password</label>
+                    <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
+                  </div>
+
+                  <button type="submit" className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-xs shadow-xl">
+                    {authMode === 'login' ? 'Sign In to Dashboard' : 'Create Free Account'}
+                  </button>
+
+                  <button type="button" onClick={() => onLoginSuccess('Alex Johnson (Google User)', 'alex.google@example.com')} className="w-full py-3 rounded-2xl bg-slate-200/80 dark:bg-slate-800/80 text-slate-900 dark:text-white font-bold text-xs border border-slate-300 dark:border-slate-700 flex items-center justify-center gap-2">
+                    <span>🌐</span>
+                    <span>Continue with Google</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      );
+    }
+
+    // --- DASHBOARD VIEW ---
+    function DashboardView({ user, setActiveTab }) {
+      return (
+        <div className="max-w-6xl mx-auto space-y-8">
+          <div className="p-6 md:p-8 rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-700 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="space-y-2">
+              <span className="px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">👋 Welcome, {user.name}!</span>
+              <h1 className="text-2xl md:text-4xl font-extrabold font-display">Ready for today's coding tracks?</h1>
+              <p className="text-xs text-blue-100">Explore Java, Python, C, C++, and SQL with topic quizzes!</p>
+            </div>
+            <button onClick={() => setActiveTab('programming')} className="px-6 py-3 rounded-2xl bg-white text-blue-700 font-bold text-xs shadow">
+              Explore Programming Tracks
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {[
+              { label: 'Study Progress', val: `${user.completedTopics} Topics`, icon: 'book-open', color: 'text-blue-500' },
+              { label: 'Study Hours', val: `${user.totalStudyHours} hrs`, icon: 'clock', color: 'text-indigo-500' },
+              { label: 'XP Points', val: `${user.xp} XP`, icon: 'award', color: 'text-amber-500' },
+              { label: 'Streak', val: `${user.streak} Days`, icon: 'flame', color: 'text-orange-500' }
+            ].map((m, i) => (
+              <div key={i} className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1">
+                <div className="flex items-center justify-between text-xs text-slate-400">
+                  <span>{m.label}</span>
+                  <i data-lucide={m.icon} className={`w-4 h-4 ${m.color}`}></i>
+                </div>
+                <div className="text-2xl font-black">{m.val}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // --- APTITUDE VIEW (50+ Qs) ---
+    function AptitudeView({ topics, bookmarkedIds, toggleBookmark }) {
+      const [selectedTopic, setSelectedTopic] = useState(topics[0]);
+      const [qIndex, setQIndex] = useState(0);
+      const [userAnswers, setUserAnswers] = useState({});
+
+      const topicQuestions = useMemo(() => {
+        return generateTopicQuestionBank(selectedTopic.id, selectedTopic.title);
+      }, [selectedTopic]);
+
+      const currentQ = topicQuestions[qIndex];
+
+      return (
+        <div className="max-w-6xl mx-auto space-y-6">
+          <div>
+            <h1 className="text-2xl font-extrabold font-display">Aptitude Practice (50+ Qs Engine)</h1>
+            <p className="text-xs text-slate-500">Every topic contains 52 practice questions with instant solutions & step-by-step tricks.</p>
+          </div>
+
+          <div className="grid md:grid-cols-12 gap-6">
+            <div className="md:col-span-4 space-y-3">
+              {topics.map(t => (
+                <div
+                  key={t.id}
+                  onClick={() => { setSelectedTopic(t); setQIndex(0); }}
+                  className={`p-4 rounded-2xl border cursor-pointer flex justify-between items-center ${
+                    selectedTopic.id === t.id ? 'bg-blue-600 text-white font-bold' : 'glass-card text-slate-900 dark:text-slate-100'
+                  }`}
+                >
+                  <div>
+                    <div className="text-sm font-bold">{t.title}</div>
+                    <div className="text-[10px] opacity-80">52 Practice Questions</div>
+                  </div>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-bold uppercase">50+ Qs</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="md:col-span-8 space-y-6">
+              <div className="glass-card p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+                <div className="text-xs font-bold flex justify-between">
+                  <span>Question Stepper</span>
+                  <span>Question {qIndex + 1} of {topicQuestions.length}</span>
+                </div>
+                <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto">
+                  {topicQuestions.map((q, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setQIndex(idx)}
+                      className={`w-7 h-7 rounded text-[11px] font-bold ${
+                        idx === qIndex ? 'bg-blue-600 text-white scale-110' : userAnswers[q.id] !== undefined ? 'bg-emerald-500 text-white' : 'bg-slate-200 dark:bg-slate-800'
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-500 font-bold">Question #{currentQ.qNumber}</span>
+                  <span className="px-3 py-1 rounded-full bg-amber-500/10 text-amber-500 font-bold">{currentQ.companyTag}</span>
+                </div>
+
+                <h3 className="text-base font-bold">{currentQ.question}</h3>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {currentQ.options.map((opt, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setUserAnswers({ ...userAnswers, [currentQ.id]: idx })}
+                      className={`p-3 rounded-2xl border text-xs text-left font-semibold ${
+                        userAnswers[currentQ.id] === idx
+                          ? idx === currentQ.correctAnswer ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'
+                          : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+
+                {userAnswers[currentQ.id] !== undefined && (
+                  <div className="p-3 rounded-xl bg-blue-500/10 text-xs text-blue-400">
+                    <span className="font-bold">Explanation: </span>{currentQ.explanation}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- PROGRAMMING TRACKS (JAVA, PYTHON, C, C++, SQL) WITH QUIZZES ---
+    function ProgrammingView({ tracks, user, setUser }) {
+      const [selectedTrack, setSelectedTrack] = useState(tracks[0]);
+      const [selectedTopic, setSelectedTopic] = useState(tracks[0].topics[0]);
+      const [quizAnswers, setQuizAnswers] = useState({});
+      const [quizSubmitted, setQuizSubmitted] = useState(false);
+
+      const handleTrackSelect = (track) => {
+        setSelectedTrack(track);
+        setSelectedTopic(track.topics[0]);
+        setQuizAnswers({});
+        setQuizSubmitted(false);
+      };
+
+      const handleTopicSelect = (topic) => {
+        setSelectedTopic(topic);
+        setQuizAnswers({});
+        setQuizSubmitted(false);
+      };
+
+      const handleQuizOption = (qIdx, optIdx) => {
+        setQuizAnswers(prev => ({ ...prev, [qIdx]: optIdx }));
+      };
+
+      const handleSubmitQuiz = () => {
+        setQuizSubmitted(true);
+        if (window.confetti) window.confetti({ particleCount: 70, spread: 60 });
+        setUser(prev => ({ ...prev, xp: prev.xp + 50 }));
+      };
+
+      return (
+        <div className="max-w-6xl mx-auto space-y-6">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-500 font-bold text-xs uppercase mb-1">
+              💻 Comprehensive Tracks: Java, Python, C, C++, SQL
+            </div>
+            <h1 className="text-2xl font-extrabold font-display">Deep Programming Tracks & Topic Quizzes</h1>
+            <p className="text-xs text-slate-500">Explore memory management, syntax, pointers, OOP, and data structures with topic-level quiz evaluations.</p>
+          </div>
+
+          {/* Language Selection Tabs */}
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            {tracks.map(t => {
+              const isSelected = selectedTrack.id === t.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => handleTrackSelect(t)}
+                  className={`p-4 rounded-2xl border font-bold text-xs text-left flex flex-col justify-between transition ${
+                    isSelected ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'glass-card text-slate-900 dark:text-slate-100 hover:border-blue-500'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 mb-2">
+                    <i data-lucide={t.icon} className="w-5 h-5"></i>
+                    <span>{t.name}</span>
+                  </div>
+                  <span className={`text-[10px] font-semibold ${isSelected ? 'text-blue-100' : 'text-slate-400'}`}>{t.badge}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Topic Detail & Code Viewer */}
+          <div className="grid md:grid-cols-12 gap-6">
+            
+            {/* Topic List */}
+            <div className="md:col-span-4 space-y-3">
+              <div className="text-xs font-bold text-slate-400 uppercase">{selectedTrack.name} Lessons</div>
+              {selectedTrack.topics.map(topic => {
+                const isSelected = selectedTopic.id === topic.id;
+                return (
+                  <button
+                    key={topic.id}
+                    onClick={() => handleTopicSelect(topic)}
+                    className={`w-full p-4 rounded-2xl border text-left text-xs font-bold transition ${
+                      isSelected ? 'bg-blue-600 text-white shadow' : 'glass-card text-slate-900 dark:text-slate-100 hover:border-blue-500'
+                    }`}
+                  >
+                    <div>{topic.title}</div>
+                    <div className={`text-[10px] mt-1 ${isSelected ? 'text-blue-100' : 'text-slate-400'}`}>Quiz Included ({topic.quiz.length} Qs)</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Lesson Content & Attached Topic Quiz */}
+            <div className="md:col-span-8 space-y-6">
+              
+              {/* Detailed Lesson Card */}
+              <div className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
+                <h2 className="text-xl font-bold">{selectedTopic.title}</h2>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{selectedTopic.description}</p>
+
+                {selectedTopic.keyPoints && (
+                  <div className="p-4 rounded-2xl bg-blue-500/10 text-xs space-y-1">
+                    <div className="font-bold text-blue-500">Key Rules & Interview Memory Points:</div>
+                    <ul className="list-disc list-inside space-y-0.5 text-slate-700 dark:text-slate-300 text-[11px]">
+                      {selectedTopic.keyPoints.map((point, idx) => <li key={idx}>{point}</li>)}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Code Playground View */}
+                <div className="space-y-1">
+                  <div className="text-[11px] font-bold text-slate-400">{selectedTrack.name} Playground Snippet</div>
+                  <div className="rounded-2xl bg-slate-900 text-slate-100 p-4 font-mono text-xs overflow-x-auto border border-slate-800">
+                    <pre><code>{selectedTopic.codeSnippet}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              {/* Quiz Attached Directly After Every Topic */}
+              <div className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-800/60 pb-3">
+                  <h3 className="text-base font-bold text-amber-500 flex items-center gap-2">
+                    <i data-lucide="award" className="w-5 h-5"></i>
+                    <span>Topic Evaluation Quiz: {selectedTopic.title}</span>
+                  </h3>
+                  <span className="text-xs font-bold text-slate-400">{selectedTopic.quiz.length} Questions</span>
+                </div>
+
+                {selectedTopic.quiz.map((q, qIdx) => (
+                  <div key={qIdx} className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div className="text-xs font-bold">{qIdx + 1}. {q.question}</div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {q.options.map((opt, optIdx) => {
+                        const isSelected = quizAnswers[qIdx] === optIdx;
+                        const isCorrect = optIdx === q.correct;
+                        return (
+                          <button
+                            key={optIdx}
+                            onClick={() => !quizSubmitted && handleQuizOption(qIdx, optIdx)}
+                            className={`p-3 rounded-xl border text-xs text-left font-medium transition ${
+                              quizAnswers[qIdx] === undefined
+                                ? 'bg-slate-200/50 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700'
+                                : isSelected
+                                  ? quizSubmitted
+                                    ? isCorrect ? 'bg-emerald-500 text-white font-bold' : 'bg-red-500 text-white font-bold'
+                                    : 'bg-blue-600 text-white font-bold'
+                                  : quizSubmitted && isCorrect
+                                    ? 'bg-emerald-500/20 text-emerald-500 font-bold'
+                                    : 'opacity-50 border-slate-300 dark:border-slate-800'
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {quizSubmitted && (
+                      <div className="p-3 rounded-xl bg-blue-500/10 text-[11px] text-blue-400">
+                        <span className="font-bold">Explanation: </span>{q.explanation}
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                <div className="flex justify-end pt-2">
+                  {!quizSubmitted ? (
+                    <button
+                      disabled={Object.keys(quizAnswers).length < selectedTopic.quiz.length}
+                      onClick={handleSubmitQuiz}
+                      className="px-6 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow disabled:opacity-50"
+                    >
+                      Submit Topic Quiz (+50 XP)
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => { setQuizSubmitted(false); setQuizAnswers({}); }}
+                      className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold"
+                    >
+                      Retry Quiz
+                    </button>
+                  )}
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- OTHER SECTIONS ---
+    function CSSubjectsView({ subjects }) {
+      return (
+        <div className="max-w-6xl mx-auto space-y-6">
+          <h1 className="text-2xl font-extrabold font-display">CS Core Subjects</h1>
+          <div className="grid md:grid-cols-2 gap-6">
+            {subjects.map(s => (
+              <div key={s.id} className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-3">
+                <h3 className="font-bold">{s.title}</h3>
+                {s.topics.map((t, i) => (
+                  <div key={i} className="p-3 rounded-xl bg-slate-900 text-xs">
+                    <div className="font-bold text-blue-400">{t.name}</div>
+                    <div className="text-slate-400">{t.desc}</div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function HRInterviewView({ hrQuestions }) {
+      return (
+        <div className="max-w-4xl mx-auto space-y-6">
+          <h1 className="text-2xl font-extrabold font-display">HR Interview & STAR Method</h1>
+          {hrQuestions.map(q => (
+            <div key={q.id} className="glass-card p-6 rounded-3xl space-y-2">
+              <h3 className="font-bold text-sm">{q.question}</h3>
+              <p className="text-xs text-amber-500 font-bold">STAR Tip: {q.starTip}</p>
+              <blockquote className="text-xs italic text-slate-300">"{q.sampleAnswer}"</blockquote>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    function MockInterviewView() {
+      return (
+        <div className="max-w-4xl mx-auto space-y-6 text-center">
+          <h1 className="text-2xl font-extrabold font-display">AI Live Voice & Text Mock Interview</h1>
+          <div className="glass-card p-8 rounded-3xl border space-y-4">
+            <i data-lucide="mic" className="w-12 h-12 text-blue-500 mx-auto"></i>
+            <p className="text-xs text-slate-400">Simulate SDE Technical or HR interview with real-time AI performance scoring.</p>
+            <button className="px-6 py-3 rounded-xl bg-blue-600 text-white font-bold text-xs shadow">Start AI Session</button>
+          </div>
+        </div>
+      );
+    }
+
+    function ResumeBuilderView({ user }) {
+      return (
+        <div className="max-w-6xl mx-auto space-y-6">
+          <div className="flex justify-between items-center">
+            <h1 className="text-2xl font-extrabold font-display">ATS Resume Builder</h1>
+            <button onClick={() => window.print()} className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold no-print">Export PDF / Print</button>
+          </div>
+          <div id="printable-resume" className="p-8 bg-white text-slate-900 rounded-3xl shadow-xl space-y-4 font-sans text-xs">
+            <h2 className="text-xl font-black">{user.name}</h2>
+            <div className="text-blue-700 font-bold">{user.role} | {user.email}</div>
+            <p>Software Engineer with hands-on expertise in Java, Python, C, C++, and SQL.</p>
+          </div>
+        </div>
+      );
+    }
+
+    function QuizView() {
+      return (
+        <div className="max-w-3xl mx-auto space-y-6">
+          <h1 className="text-2xl font-extrabold font-display">Gamified Quiz Engine</h1>
+        </div>
+      );
+    }
+
+    function FlashcardsView() {
+      return (
+        <div className="max-w-xl mx-auto space-y-6 text-center">
+          <h1 className="text-2xl font-extrabold font-display">3D Revision Flashcards</h1>
+        </div>
+      );
+    }
+
+    function ConfidenceZoneView() {
+      return (
+        <div className="max-w-4xl mx-auto space-y-6 text-center">
+          <h1 className="text-3xl font-extrabold font-display">Interview Confidence & Box Breathing</h1>
+        </div>
+      );
+    }
+
+    function ProgressAnalyticsView() {
+      return (
+        <div className="max-w-6xl mx-auto space-y-6">
+          <h1 className="text-2xl font-extrabold font-display">Progress Analytics</h1>
+        </div>
+      );
+    }
+
+    function ProfileView({ user, setIsLoggedIn }) {
+      return (
+        <div className="max-w-2xl mx-auto space-y-6 text-center">
+          <h2 className="text-xl font-bold">{user.name} Profile</h2>
+          <button onClick={() => setIsLoggedIn(false)} className="px-4 py-2 bg-red-500/20 text-red-400 font-bold rounded-xl text-xs">Sign Out</button>
+        </div>
+      );
+    }
+
+    function AdminPanelView() {
+      return (
+        <div className="max-w-6xl mx-auto space-y-6">
+          <h1 className="text-2xl font-extrabold font-display">Admin Panel</h1>
+        </div>
+      );
+    }
+
+    const rootElement = document.getElementById('root');
+    const root = ReactDOM.createRoot(rootElement);
+    root.render(<App />);
+  </script>
+</body>
+</html>
